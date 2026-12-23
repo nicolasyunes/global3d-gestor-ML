@@ -13,6 +13,9 @@ import sys
 
 from common import ml, ml_token, out, registrar_corrida, sb
 
+# Las ventas anteriores a esta fecha se cargaron a mano en el admin: no registrarlas (se duplicarían).
+AUTO_DESDE = "2026-12-20"
+
 
 def dias_arg(a, default=7):
     return int(a[a.index("--dias") + 1]) if "--dias" in a else default
@@ -87,7 +90,7 @@ def nuevas(dias, registrar=False):
                 resumen["anuladas"] += 1
             out({"orden": o["id"], "accion": "anular" if not registrar else "anulada"})
             continue
-        if st != "paid" or o["id"] in reg:
+        if st != "paid" or o["id"] in reg or o["date_created"][:10] < AUTO_DESDE:
             continue
         p = armar_payload(o, mapa, fams)
         p["handling_limit"] = limite_despacho(p.get("shipping_id")) if registrar else None
